@@ -951,6 +951,12 @@ void S9xSetPPU (uint8 Byte, uint16 Address)
 	}
 	else
 	{
+		if (Settings.SuperFX && Address >= 0x3000 && Address <= 0x32ff)
+		{
+			S9xSetSuperFX(Byte, Address);
+			return;
+		}
+		else
 		if (Settings.SuperFX && Address >= 0x7000 && Address <= 0x72ff)
 		{
 			S9xSetSuperFX(Byte, Address);
@@ -1206,6 +1212,9 @@ uint8 S9xGetPPU (uint16 Address)
 	}
 	else
     {
+		if (Settings.SuperFX && Address >= 0x3000 && Address <= 0x32ff)
+			return (S9xGetSuperFX(Address));
+		else
 		if (Settings.SuperFX && Address >= 0x7000 && Address <= 0x72ff)
 			return (S9xGetSuperFX(Address));
 		else
