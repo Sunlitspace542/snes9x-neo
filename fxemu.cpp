@@ -40,10 +40,10 @@ void S9xSetSuperFX (uint8 byte, uint16 address)
 {
 	switch (address)
 	{
-		case 0x3030:
-			if ((Memory.FillRAM[0x3030] ^ byte) & FLG_G)
+		case 0x7030:
+			if ((Memory.FillRAM[0x7030] ^ byte) & FLG_G)
 			{
-				Memory.FillRAM[0x3030] = byte;
+				Memory.FillRAM[0x7030] = byte;
 				if (byte & FLG_G)
 				{
 					if (!SuperFX.oneLineDone)
@@ -56,58 +56,58 @@ void S9xSetSuperFX (uint8 byte, uint16 address)
 					FxFlushCache();
 			}
 			else
-				Memory.FillRAM[0x3030] = byte;
+				Memory.FillRAM[0x7030] = byte;
 
 			break;
 
-		case 0x3031:
-			Memory.FillRAM[0x3031] = byte;
+		case 0x7031:
+			Memory.FillRAM[0x7031] = byte;
 			break;
 
-		case 0x3033:
-			Memory.FillRAM[0x3033] = byte;
+		case 0x7033:
+			Memory.FillRAM[0x7033] = byte;
 			break;
 
-		case 0x3034:
-			Memory.FillRAM[0x3034] = byte & 0x7f;
+		case 0x7034:
+			Memory.FillRAM[0x7034] = byte & 0x7f;
 			break;
 
-		case 0x3036:
-			Memory.FillRAM[0x3036] = byte & 0x7f;
+		case 0x7036:
+			Memory.FillRAM[0x7036] = byte & 0x7f;
 			break;
 
-		case 0x3037:
-			Memory.FillRAM[0x3037] = byte;
+		case 0x7037:
+			Memory.FillRAM[0x7037] = byte;
 			break;
 
-		case 0x3038:
-			Memory.FillRAM[0x3038] = byte;
+		case 0x7038:
+			Memory.FillRAM[0x7038] = byte;
 			fx_dirtySCBR();
 			break;
 
-		case 0x3039:
-			Memory.FillRAM[0x3039] = byte;
+		case 0x7039:
+			Memory.FillRAM[0x7039] = byte;
 			break;
 
-		case 0x303a:
-			Memory.FillRAM[0x303a] = byte;
+		case 0x703a:
+			Memory.FillRAM[0x703a] = byte;
 			break;
 
-		case 0x303b:
+		case 0x703b:
 			break;
 
-		case 0x303c:
-			Memory.FillRAM[0x303c] = byte;
+		case 0x703c:
+			Memory.FillRAM[0x703c] = byte;
 			fx_updateRamBank(byte);
 			break;
 
-		case 0x303f:
-			Memory.FillRAM[0x303f] = byte;
+		case 0x703f:
+			Memory.FillRAM[0x703f] = byte;
 			break;
 
-		case 0x301f:
-			Memory.FillRAM[0x301f] = byte;
-			Memory.FillRAM[0x3000 + GSU_SFR] |= FLG_G;
+		case 0x701f:
+			Memory.FillRAM[0x701f] = byte;
+			Memory.FillRAM[0x7000 + GSU_SFR] |= FLG_G;
 			if (!SuperFX.oneLineDone)
 			{
 				S9xSuperFXExec();
@@ -118,7 +118,7 @@ void S9xSetSuperFX (uint8 byte, uint16 address)
 
 		default:
 			Memory.FillRAM[address] = byte;
-			if (address >= 0x3100)
+			if (address >= 0x7100)
 				FxCacheWriteAccess(address);
 
 			break;
@@ -131,10 +131,10 @@ uint8 S9xGetSuperFX (uint16 address)
 
 	byte = Memory.FillRAM[address];
 
-	if (address == 0x3031)
+	if (address == 0x7031)
 	{
 		CPU.IRQExternal = FALSE;
-		Memory.FillRAM[0x3031] = byte & 0x7f;
+		Memory.FillRAM[0x7031] = byte & 0x7f;
 	}
 
 	return (byte);
@@ -142,11 +142,11 @@ uint8 S9xGetSuperFX (uint16 address)
 
 void S9xSuperFXExec (void)
 {
-	if ((Memory.FillRAM[0x3000 + GSU_SFR] & FLG_G) && (Memory.FillRAM[0x3000 + GSU_SCMR] & 0x18) != 0)
+	if ((Memory.FillRAM[0x7000 + GSU_SFR] & FLG_G) && (Memory.FillRAM[0x7000 + GSU_SCMR] & 0x18) != 0)
 	{
-		FxEmulate(((Memory.FillRAM[0x3000 + GSU_CLSR] & 1) ? (SuperFX.speedPerLine * 5 / 2) : SuperFX.speedPerLine) * Settings.SuperFXClockMultiplier / 100);
+		FxEmulate(((Memory.FillRAM[0x7000 + GSU_CLSR] & 1) ? (SuperFX.speedPerLine * 5 / 2) : SuperFX.speedPerLine) * Settings.SuperFXClockMultiplier / 100);
 
-		uint16 GSUStatus = Memory.FillRAM[0x3000 + GSU_SFR] | (Memory.FillRAM[0x3000 + GSU_SFR + 1] << 8);
+		uint16 GSUStatus = Memory.FillRAM[0x7000 + GSU_SFR] | (Memory.FillRAM[0x7000 + GSU_SFR + 1] << 8);
 		if ((GSUStatus & (FLG_G | FLG_IRQ)) == FLG_IRQ)
 			CPU.IRQExternal = TRUE;
 	}
@@ -170,8 +170,8 @@ static void FxReset (struct FxInfo_s *psFxInfo)
 	GSU.vPrevMode         = ~0;
 
 	// The GSU can't access more than 2mb (16mbits)
-	if (GSU.nRomBanks > 0x20)
-		GSU.nRomBanks = 0x20;
+	//if (GSU.nRomBanks > 0x20)
+	//	GSU.nRomBanks = 0x20;
 
 	// Clear FxChip register space
 	memset(GSU.pvRegisters, 0, 0x300);

@@ -969,7 +969,7 @@ bool8 CMemory::Init (void)
 	BIOSROM = ROM + 0x300000; // BS
 	BSRAM   = ROM + 0x400000; // BS
 
-	SuperFX.pvRegisters = FillRAM + 0x3000;
+	SuperFX.pvRegisters = FillRAM + 0x7000;
 	SuperFX.nRamBanks   = 2; // Most only use 1.  1=64KB=512Mb, 2=128KB=1024Mb
 	SuperFX.pvRam       = SRAM;
 	SuperFX.nRomBanks   = (2 * 1024 * 1024) / (32 * 1024);
@@ -1387,6 +1387,8 @@ bool8 CMemory::LoadROMInt (int32 ROMfillSize)
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x1420 &&
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x1520 &&
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x1A20 &&
+		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x1720 &&
+		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x1820 &&
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x3423 && // exclude SA-1
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x3523 &&
 		(ROM[0x7fd5] + (ROM[0x7fd6] << 8)) != 0x4332 && // exclude S-DD1
@@ -1923,6 +1925,9 @@ bool8 CMemory::SaveSRAM (const char *filename)
 	if (Settings.SuperFX && ROMType < 0x15) // doesn't have SRAM
 		return (TRUE);
 
+	if (Settings.SuperFX && ROMType == 0x18) // doesn't have SRAM
+		return (TRUE);
+
 	if (Settings.SA1 && ROMType == 0x34)    // doesn't have SRAM
 		return (TRUE);
 
@@ -2192,6 +2197,10 @@ void CMemory::InitROM (void)
 		case 0x1430:
 		case 0x1530:
 		case 0x1A30:
+		case 0x1720:
+		case 0x1820:
+		case 0x1730:
+		case 0x1830:
 			Settings.SuperFX = TRUE;
 			S9xInitSuperFX();
 			if (ROM[0x7FDA] == 0x33)
@@ -2599,9 +2608,11 @@ void CMemory::map_System (void)
 	map_space(0x00, 0x3f, 0x0000, 0x1fff, RAM);
 	map_index(0x00, 0x3f, 0x2000, 0x3fff, MAP_PPU, MAP_TYPE_I_O);
 	map_index(0x00, 0x3f, 0x4000, 0x5fff, MAP_CPU, MAP_TYPE_I_O);
+	map_index(0x00, 0x3f, 0x7000, 0x7fff, MAP_CPU, MAP_TYPE_I_O);
 	map_space(0x80, 0xbf, 0x0000, 0x1fff, RAM);
 	map_index(0x80, 0xbf, 0x2000, 0x3fff, MAP_PPU, MAP_TYPE_I_O);
 	map_index(0x80, 0xbf, 0x4000, 0x5fff, MAP_CPU, MAP_TYPE_I_O);
+	map_index(0x80, 0xbf, 0x7000, 0x7fff, MAP_CPU, MAP_TYPE_I_O);
 }
 
 void CMemory::map_WRAM (void)
@@ -2889,7 +2900,7 @@ void CMemory::Map_SuperFXLoROMMap (void)
 
 	// Check GSU revision (not 100% accurate but it works)
 	// GSU2
-	if (CalculatedSize > 0x400000)
+	if (CalculatedSize >= 0x400000)
 	{
 		map_lorom(0x00, 0x3f, 0x8000, 0xffff, 0x200000);
 		map_lorom(0x80, 0xbf, 0x8000, 0xffff, 0x200000);

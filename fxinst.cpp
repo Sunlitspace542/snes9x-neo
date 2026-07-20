@@ -7,6 +7,7 @@
 #include "snes9x.h"
 #include "fxinst.h"
 #include "fxemu.h"
+#include "memmap.h"
 
 // Set this define if you wish the plot instruction to check for y-pos limits (I don't think it's nessecary)
 #define CHECK_LIMITS
@@ -36,7 +37,10 @@ static void fx_stop (void)
 	GSU.vPlotOptionReg = 0;
 	GSU.vPipe = 1;
 	CLRFLAGS;
-	R15++;
+	//R15++;
+	//The FX3 resets R15 to 0 when done - this allows the CPU to poll R15
+	//to know when it's done running
+	R15 = 0x0000;
 }
 
 // 01 - nop - no operation
@@ -1756,9 +1760,56 @@ static void fx_cmp_r15 (void)
 	FX_CMP(15);
 }
 
+void fx_ClearCharFx3(uint16_t offset)
+{
+	static constexpr uint8_t clearPattern[64] = {
+		0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00,
+		0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00,
+
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+
+		0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
+		0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF
+	};
+
+	uint8 SRAMSize = Memory.ROM[0x7FBD];
+	uint32 marioRAMSize = (1 << SRAMSize)*1024;
+	if(marioRAMSize >= (uint32_t)(0x10000 + offset + 64)) {
+		memcpy(Memory.SRAM + 0x10000 + offset, clearPattern, 64);
+	}
+}
+
+void fx_ProcessClearCommandFx3(uint8_t start, uint8_t end)
+{
+	for(uint8_t i = 0; i < 18; i++) {
+		uint16_t offset = i * 64;
+		for(uint8_t j = start; j <= end; j++) {
+			fx_ClearCharFx3(offset + j * 20 * 64);
+		}
+	}
+}
+
+void fx_ProcessCommandFx3()
+{
+	switch(R0) {
+		case 0x3: fx_ProcessClearCommandFx3(0, 8); break;
+		case 0x4: fx_ProcessClearCommandFx3(9, 17); break;
+		case 0x5: fx_ProcessClearCommandFx3(18, 26); break;
+
+		default:
+			//Anything else is a no-op
+			break;
+	}
+}
+
 // 70 - merge - R7 as upper byte, R8 as lower byte (used for texture-mapping)
 static void fx_merge (void)
 {
+/*
 	uint32	v = (R7 & 0xff00) | ((R8 & 0xff00) >> 8);
 	R15++;
 	DREG = v;
@@ -1768,6 +1819,8 @@ static void fx_merge (void)
 	GSU.vCarry = (v & 0xe0e0) != 0;
 	TESTR14;
 	CLRFLAGS;
+*/
+	fx_ProcessCommandFx3();
 }
 
 // 71-7f - and rn - reister & register
