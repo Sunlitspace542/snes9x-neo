@@ -179,23 +179,30 @@ static void FxReset (struct FxInfo_s *psFxInfo)
 	GSU.vPrevScreenHeight = ~0;
 	GSU.vPrevMode         = ~0;
 
-	// The GSU can't access more than 2mb (16mbits)
-	//if (GSU.nRomBanks > 0x20)
-	//	GSU.nRomBanks = 0x20;
+	// The GSU can't access more than 3mb (24mbits)
+	if (GSU.nRomBanks > 0x30)
+		GSU.nRomBanks = 0x30;
 
 	// Clear FxChip register space
 	memset(GSU.pvRegisters, 0, 0x300);
 
 	// Set FxChip version Number
-	GSU.pvRegisters[0x3b] = 0;
+	GSU.pvRegisters[0x3b] = 'R'; //0;
 
 	// Make ROM bank table
 	for (int i = 0; i < 256; i++)
 	{
-		uint32	b = i & 0x7f;
+		uint32 b = i & 0x7f;
 
-		if (b >= 0x40)
+		if (b < 0x40)
 		{
+			// 32 KB windows
+			b %= GSU.nRomBanks * 2;
+			GSU.apvRomBank[i] = &GSU.pvRom[(b << 16) + 0x800000];
+		}
+		else if (b < 0x70)
+		{
+			// 64 KB windows
 			if (GSU.nRomBanks > 1)
 				b %= GSU.nRomBanks;
 			else
@@ -205,8 +212,8 @@ static void FxReset (struct FxInfo_s *psFxInfo)
 		}
 		else
 		{
-			b %= GSU.nRomBanks * 2;
-			GSU.apvRomBank[i] = &GSU.pvRom[(b << 16) + 0x800000];
+			//b %= GSU.nRomBanks * 2;
+			//GSU.apvRomBank[i] = &GSU.pvRom[(b << 16) + 0x800000];
 		}
 	}
 
