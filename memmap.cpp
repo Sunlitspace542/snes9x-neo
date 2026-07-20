@@ -2197,11 +2197,21 @@ void CMemory::InitROM (void)
 		case 0x1430:
 		case 0x1530:
 		case 0x1A30:
+			Settings.SuperFX = TRUE;
+			S9xInitSuperFX();
+			if (ROM[0x7FDA] == 0x33)
+				SRAMSize = ROM[0x7FBD];
+			else
+				SRAMSize = 5;
+			break;
+
+		// SuperFX 3
 		case 0x1720:
 		case 0x1820:
 		case 0x1730:
 		case 0x1830:
 			Settings.SuperFX = TRUE;
+			//Settings.SuperFXClockMultiplier = (Settings.SuperFXClockMultiplier * 4);
 			S9xInitSuperFX();
 			if (ROM[0x7FDA] == 0x33)
 				SRAMSize = ROM[0x7FBD];

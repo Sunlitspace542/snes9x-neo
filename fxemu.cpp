@@ -39,7 +39,7 @@ void S9xResetSuperFX (void)
 void S9xSetSuperFX (uint8 byte, uint16 address)
 {
 
-	if (address & 0x4000) {
+	if ((address & 0xF000) == 0x7000) {
 		address -= 0x4000;
 	}
 
@@ -133,7 +133,7 @@ void S9xSetSuperFX (uint8 byte, uint16 address)
 uint8 S9xGetSuperFX (uint16 address)
 {
 
-	if (address & 0x4000) {
+	if ((address & 0xF000) == 0x7000) {
 		address -= 0x4000;
 	}
 
@@ -152,9 +152,9 @@ uint8 S9xGetSuperFX (uint16 address)
 
 void S9xSuperFXExec (void)
 {
-	if ((Memory.FillRAM[0x3000 + GSU_SFR] & FLG_G) /*&& (Memory.FillRAM[0x3000 + GSU_SCMR] & 0x18)*/ != 0) // 0x00 was 0x18 for RAM Nasty and ROM Nasty (RAN/RON)
+	if ((Memory.FillRAM[0x3000 + GSU_SFR] & FLG_G) /*&& (Memory.FillRAM[0x3000 + GSU_SCMR] & 0x18)*/ != 0) // Ignore RAM Nasty and ROM Nasty (RAN/RON)
 	{
-		FxEmulate(((Memory.FillRAM[0x3000 + GSU_CLSR] & 1) ? (SuperFX.speedPerLine * 5 / 2) : SuperFX.speedPerLine) * Settings.SuperFXClockMultiplier / 100);
+		FxEmulate(((Memory.FillRAM[0x3000 + GSU_CLSR] & 1) ? (SuperFX.speedPerLine * 5 / 2) : SuperFX.speedPerLine) * (Settings.SuperFXClockMultiplier * 4) / 100); // GSU3 runs ~4x faster than GSU2
 
 		uint16 GSUStatus = Memory.FillRAM[0x3000 + GSU_SFR] | (Memory.FillRAM[0x3000 + GSU_SFR + 1] << 8);
 		if ((GSUStatus & (FLG_G | FLG_IRQ)) == FLG_IRQ)
