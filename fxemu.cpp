@@ -142,7 +142,7 @@ uint8 S9xGetSuperFX (uint16 address)
 
 void S9xSuperFXExec (void)
 {
-	if ((Memory.FillRAM[0x7000 + GSU_SFR] & FLG_G) && (Memory.FillRAM[0x7000 + GSU_SCMR] & 0x18) != 0)
+	if ((Memory.FillRAM[0x7000 + GSU_SFR] & FLG_G) /*&& (Memory.FillRAM[0x7000 + GSU_SCMR] & 0x18)*/ != 0) // 0x00 was 0x18 for RAM Nasty and ROM Nasty (RAN/RON)
 	{
 		FxEmulate(((Memory.FillRAM[0x7000 + GSU_CLSR] & 1) ? (SuperFX.speedPerLine * 5 / 2) : SuperFX.speedPerLine) * Settings.SuperFXClockMultiplier / 100);
 
@@ -348,8 +348,8 @@ static bool8 fx_checkStartAddress (void)
 			return true;
 	}
 
-	if (GSU.vPrgBankReg <= 0x7f && (SCMR & (1 << 3)))
-		return true;
+	//if (GSU.vPrgBankReg <= 0x7f && (SCMR & (1 << 3)))  // RAM Nasty (RAN)
+	//	return true;
 
 	return false;
 }
